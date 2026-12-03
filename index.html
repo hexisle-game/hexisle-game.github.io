@@ -30,9 +30,9 @@
 <script>window.LOGO_URL="assets/ui/logo.webp";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300..900&display=swap">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="common.css?v=4">
-<link rel="stylesheet" href="pc.css?v=4">
-<link rel="stylesheet" href="mobile.css?v=4">
+<link rel="stylesheet" href="common.css?v=5">
+<link rel="stylesheet" href="pc.css?v=5">
+<link rel="stylesheet" href="mobile.css?v=5">
 
 
 
@@ -2327,7 +2327,7 @@ addEventListener('resize',()=>setTimeout(fitRules,80));
 #tbench b{color:#f3d08a;font-size:10px;letter-spacing:.06em;margin:4px 2px 0}#tbench details{display:flex;flex-direction:column;gap:4px}#tbench details>summary{color:#f3d08a;font-size:10px;letter-spacing:.06em;margin:4px 2px 0;cursor:pointer;list-style:none}#tbench details>summary::after{content:' ▸'}#tbench details[open]>summary::after{content:' ▾'}#tbench details>button{display:block;margin-top:4px}#tbench button{all:unset;cursor:pointer;color:#eee;background:#2a2620;border:1px solid #5a4a30;border-radius:6px;padding:6px 9px;white-space:nowrap}#tbench button:active{background:#5a4a30}
 #tbench.min>*:not(.tg){display:none}html.phone #tbench{font-size:8px;padding:5px;gap:2px;left:4px;max-height:96%}html.phone #tbench button{padding:3px 6px}html.phone #tbench b{font-size:7px;margin-top:2px}#tbench .tg{background:#6a5636;text-align:center}`;document.head.appendChild(css);
   const go=()=>{if(typeof SND==='undefined'||typeof startNew!=='function'||typeof W==='undefined'){setTimeout(go,200);return;}
-    try{$('#splash').click();}catch(e){}setTimeout(()=>{try{SND.music&&SND.music('game');}catch(e){}ui.n=4;startNew(false);{const cs=(/[?&]cs=([AB])/.exec(location.search)||[0,'A'])[1];const P=cs==='B'?['#ff2a1a','#e331c5','#3a8cff','#efe6cf']:['#ff2a1a','#3a8cff','#f5c400','#2fa548'];S.players.forEach((pl,i)=>pl.color=P[i]);update();}{setTimeout(()=>{try{act['초기 배치 자동 완료']();}catch(e){}},4200);}},400);build();};
+    try{$('#splash').click();}catch(e){}setTimeout(()=>{try{SND.music&&SND.music('game');}catch(e){}ui.n=4;startNew(false);{setTimeout(()=>{try{act['초기 배치 자동 완료']();}catch(e){}},4200);}},400);build();};
   const give=(p,o)=>{const r=S.players[p].res;for(const k in o)r[k]+=o[k];};
   const finishSetup=()=>{let g=0;while(S.phase==='setup'&&g++<200){const a=actor();if(a===null)break;aiStep(a);}update();};
   const fakeLobby=(n,host,drop)=>{closeDialog();if(S&&$('#title').hidden){}const me={name:ui.nick||defNick(),ch:myChar(),color:ui.color||PCOL[0],joined:1};
@@ -2363,14 +2363,10 @@ addEventListener('resize',()=>setTimeout(fitRules,80));
     '기록: 싱글 랭킹':()=>{closeDialog();showRecords('single','week');},
     '기록: 멀티 랭킹':()=>{closeDialog();showRecords('multi','week');},
     '첫 화면 (트로피 버튼)':()=>{closeModal();showTitle(true);},
-    '주변 장식 켜기/끄기':()=>{const d=$('#deco');if(d){d.hidden=!d.hidden;document.documentElement.classList.toggle('nowood',d.hidden);return;}const u=new URL(location.href);u.searchParams.set('deco','1');location.href=u;},
     '인원 2·3·4 바꾸기':()=>{ui.n=ui.n>=4?2:ui.n+1;startNew(false);},
-    '색상 A: 빨강·파랑·노랑·초록':()=>{const u=new URL(location.href);u.searchParams.set('cs','A');location.href=u;},
-    '색상 B: 빨강·분홍·파랑·하양':()=>{const u=new URL(location.href);u.searchParams.set('cs','B');location.href=u;},
     '앱: 인터넷 없음 전체 화면':()=>{try{if(window.HexApp&&HexApp.showOffline){HexApp.showOffline();return;}}catch(e){}location.href='android/app/src/main/assets/offline.html';},
     '앱: 게임 중 연결 끊김 창':()=>{closeDialog();if(!$('#title').hidden)hideTitle();ui.netDlg=0;dispatchEvent(new Event('offline'));},
     '앱: 뒤로가기 버튼 누르기':()=>{hexBack();},
-    '앱: 테스트 모드 나가기':()=>{const u=new URL(location.href);u.searchParams.delete('test');location.href=u;},
     '멀티: 대기실 (나 혼자, 방장)':()=>fakeLobby(1,true),
     '멀티: 대기실 (친구 입장, 방장)':()=>fakeLobby(2,true),
     '멀티: 대기실 (4명, 참가자 시점)':()=>fakeLobby(4,false),
@@ -2379,10 +2375,10 @@ addEventListener('resize',()=>setTimeout(fitRules,80));
     '멀티: 알림 - 나감, AI가 이어서':()=>{MP.toast('<b>친구</b>이(가) 나갔어요. AI가 이어서 플레이해요.');},
     '멀티: 방 나가기 확인 창':()=>{fakeLobby(2,true);setTimeout(()=>MP.confirmLeave(),300);},
   };
-  const build=()=>{const p=document.createElement('div');p.id='tbench';p.innerHTML='<button class="tg">테스트 ▾</button><b>게임</b>';
+  const build=()=>{const p=document.createElement('div');p.id='tbench';p.innerHTML='<button class="tg">테스트 ▾</button><button class="tq">테스트 나가기</button><b>게임</b>';
     const groups={'새 게임 (인트로 포함)':'게임','정착지 짓기':'건설','도적 이동':'연출','승리 화면':'결과','앱: 인터넷 없음 전체 화면':'앱·네트워크','멀티: 대기실 (나 혼자, 방장)':'멀티 상황','시작 연출 (첫 진입)':'화면','시작 연출 (새 게임)':'화면','성능 표시':'성능 실험','성능 자동 측정':'성능 실험','실험: 그림자 끄기/켜기':'성능 실험','실험: 바다 끄기/켜기':'성능 실험','실험: 나무·숲 끄기/켜기':'성능 실험','실험: 움직이는 장식 끄기/켜기':'성능 실험','실험: 섬 위 장식 전부 끄기/켜기':'성능 실험','실험: 해상도 1배/원래':'성능 실험','기록: 내 기록':'기록·랭킹','기록: 싱글 랭킹':'기록·랭킹','기록: 멀티 랭킹':'기록·랭킹','첫 화면 (트로피 버튼)':'기록·랭킹','멀티 결과 화면':'결과','색상 A: 빨강·파랑·노랑·초록':'색상 세트'};
     const FOLD={'숲 지형':1};let box=p;Object.keys(act).forEach(k=>{if(groups[k]&&groups[k]!=='게임'&&groups[k]!==box._g){if(FOLD[groups[k]]){const d=document.createElement('details');d.innerHTML='<summary>'+groups[k]+'</summary>';p.appendChild(d);box=d;}else{const t=document.createElement('b');t.textContent=groups[k];p.appendChild(t);box=p;}box._g=groups[k];}const b=document.createElement('button');b.textContent=k;b.onclick=e=>{e.stopPropagation();try{act[k]();}catch(err){console.error(err);alert(err.message);}};box.appendChild(b);});
-    p.querySelector('.tg').onclick=()=>p.classList.toggle('min');document.body.appendChild(p);};
+    p.querySelector('.tg').onclick=()=>p.classList.toggle('min');p.querySelector('.tq').onclick=()=>{const u=new URL(location.href);u.searchParams.delete('test');location.href=u;};document.body.appendChild(p);};
   if(document.readyState==='complete')go();else addEventListener('load',go);})();
 
 window.addEventListener('contextmenu',e=>{const t=e.target;if(!(t&&t.closest&&t.closest('input,textarea'))){e.preventDefault();e.stopPropagation();}},true);window.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button>2)e.preventDefault();if(e.pointerType==='mouse'&&e.button===2&&!(e.target&&e.target.closest&&e.target.closest('input,textarea'))){e.preventDefault();e.stopImmediatePropagation();}},true);window.addEventListener('auxclick',e=>e.preventDefault(),true);document.oncontextmenu=e=>{const t=e.target;return !!(t&&t.closest&&t.closest('input,textarea'));};document.addEventListener('dragstart',e=>e.preventDefault());
@@ -2413,6 +2409,13 @@ function hexBack(){try{
   $('#cNo').onclick=closeDialog;$('#cYes').onclick=()=>{closeDialog();try{window.HexApp&&HexApp.exit();}catch(e){}};return true;
 }catch(e){console.warn('back',e);return false;}}
 window.hexBack=hexBack;
+{const sc=document.querySelector('.setpanel .setscroll');if(sc){const f=()=>sc.classList.toggle('at-end',sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2);sc.addEventListener('scroll',f,{passive:true});new ResizeObserver(f).observe(sc);setInterval(()=>{if(!$('#setMenu').hidden)f();},500);}}
+window.hexKb=function(px){window._kbpx=px;const kb=px/(window.devicePixelRatio||1);const sh=$('#dsheet'),dl=$('#dialog');const k=(typeof PH!=='undefined'&&PH.on)?PH.k:1;
+  if(!sh)return;sh.style.transition='top .18s ease-out';const f=document.activeElement;
+  if(!kb||dl.hidden||!f||!sh.contains(f)){sh.style.top='';return;}
+  const cur=parseFloat(sh.style.top)||0;const r=f.getBoundingClientRect();const need=r.bottom-(innerHeight-kb-12);
+  sh.style.top=need>0||cur?Math.min(0,cur-need/k)+'px':'';};
+document.addEventListener('focusin',()=>{if(window._kbpx)setTimeout(()=>hexKb(window._kbpx),50);});
 // analytics events: wrap the few entry points instead of sprinkling calls through the game
 (function(){const W=(o,k,f)=>{const orig=o[k];if(typeof orig!=='function')return;o[k]=function(...a){try{f.apply(this,a);}catch(e){}return orig.apply(this,a);};};
   W(window,'startNew',()=>ga('game_start',{mode:'single',players:ui.n,difficulty:ui.diff}));
@@ -2518,7 +2521,7 @@ function placeWood(){const d=document.getElementById('deco');if(!d||!d.classList
   const k=PH.on?PH.k:1;{const y=(st.getBoundingClientRect().bottom-t.getBoundingClientRect().bottom)/k+(st.getBoundingClientRect().width/k)*.004;if(Math.abs(y-(placeWood.y||0))>.5){placeWood.y=y;d.style.setProperty('--woodH',y+'px');document.documentElement.style.setProperty('--woodH',y+'px');try{alignBtns();}catch(e){}}}
   {const L=d.querySelector('.d2.l'),R=d.querySelector('.d2.r');if(L&&R){const r=document.documentElement.style;const wl=L.getBoundingClientRect().width/k,wr=R.getBoundingClientRect().width/k;r.setProperty('--sideL',Math.round(Math.max(14,wl*.42))+'px');r.setProperty('--sideR',Math.round(Math.max(14,wr*.42))+'px');r.setProperty('--dL',Math.round(wl*.24+12)+'px');r.setProperty('--dR',Math.round(wr*.58+8)+'px');r.setProperty('--dT',Math.round(L.getBoundingClientRect().height/k*.09)+'px');{const hd=document.querySelector('header.top .tools');if(hd){const hb=(hd.getBoundingClientRect().bottom-document.documentElement.getBoundingClientRect().top-PH.oy)/k;r.setProperty('--hdB',Math.round(hb+6)+'px');}}}}}
 setInterval(()=>{try{placeWood();}catch(e){}},300);
-function addDeco(){if(/[?&]deco=0/.test(location.search)||(/[?&]test=1/.test(location.search)&&!/[?&]deco=1/.test(location.search))||document.getElementById('deco'))return;const st=document.getElementById('stage');if(!st)return;const d=document.createElement('div');d.id='deco';
+function addDeco(){if(document.getElementById('deco'))return;const st=document.getElementById('stage');if(!st)return;const d=document.createElement('div');d.id='deco';
   d.className='v2';d.innerHTML='<i class="d2 l"></i><i class="d2 r"></i><i class="dvig"></i>';
   const cv=st.querySelector('canvas');if(cv&&cv.nextSibling)st.insertBefore(d,cv.nextSibling);else st.appendChild(d);}
 function titleIntro(t){ui.introT0=performance.now();t.classList.remove('shine-on');t.classList.add('intro');setTimeout(()=>{t.classList.remove('intro');shineOn();},4800);}

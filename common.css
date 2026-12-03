@@ -1692,3 +1692,6 @@ html.nowood body .tray{background:#15110d!important}
 .credits.privacy th{color:#f3dfae;background:rgba(233,196,122,.07)}
 .credits.privacy .muted{color:#a8977a;font-size:12px}
 .credits.privacy p,.credits.privacy li,.credits.privacy h2{text-align:left}
+/* settings: fade the last visible row while more items are below */
+.setpanel .setscroll{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent)}
+.setpanel .setscroll.at-end{-webkit-mask-image:none;mask-image:none}

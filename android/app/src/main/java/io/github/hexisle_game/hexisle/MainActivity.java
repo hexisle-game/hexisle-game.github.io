@@ -17,6 +17,7 @@ import android.webkit.WebViewClient;
 
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -28,6 +29,7 @@ public class MainActivity extends ComponentActivity {
     static final String HOME = "https://hexisle-game.github.io/";
     static final String OFFLINE = "file:///android_asset/offline.html";
     WebView web;
+    int lastKb = -1;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle saved) {
@@ -53,6 +55,12 @@ public class MainActivity extends ComponentActivity {
             WebSettingsCompat.setAlgorithmicDarkeningAllowed(s, false);
 
         web.addJavascriptInterface(new Bridge(), "HexApp");
+        // the keyboard overlays the full-screen game; tell the page how tall it is so the open dialog can lift its input above it
+        ViewCompat.setOnApplyWindowInsetsListener(web, (v, insets) -> {
+            int kb = insets.isVisible(WindowInsetsCompat.Type.ime()) ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
+            if (kb != lastKb) { lastKb = kb; web.evaluateJavascript("window.hexKb&&hexKb(" + kb + ")", null); }
+            return insets;
+        });
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
