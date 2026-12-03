@@ -1695,3 +1695,7 @@ html.nowood body .tray{background:#15110d!important}
 /* settings: fade the last visible row while more items are below */
 .setpanel .setscroll{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 40px),transparent)}
 .setpanel .setscroll.at-end{-webkit-mask-image:none;mask-image:none}
+/* record cards: the four stats always stay on one row, even with 3-digit numbers */
+.rc-card .big{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0 12px;flex-wrap:nowrap}
+html.phone .rc-card .big{gap:0 8px}
+html.phone .rc-card .big b{font-size:26px}
