@@ -100,6 +100,8 @@ public class MainActivity extends ComponentActivity {
     class Bridge {
         @JavascriptInterface public void exit() { runOnUiThread(MainActivity.this::finishAndRemoveTask); }
         @JavascriptInterface public void retry() { runOnUiThread(() -> web.loadUrl(HOME)); }
+        /** test bench: preview the no-internet screen */
+        @JavascriptInterface public void showOffline() { runOnUiThread(() -> web.loadUrl(OFFLINE)); }
         @JavascriptInterface public boolean online() {
             android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
             android.net.NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());

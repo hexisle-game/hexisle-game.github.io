@@ -112,6 +112,12 @@
 <script id="logic">
 // running inside the HexIsle Android app (its WebView adds "HexIsleApp" to the user agent; ?app=1 to preview): always fullscreen landscape
 const IS_APP=/HexIsleApp/.test(navigator.userAgent)||/[?&]app=1/.test(location.search);if(IS_APP)document.documentElement.classList.add("in-app");
+// ---- usage analytics (Google Analytics 4). Fill in the measurement ID (G-XXXXXXXXXX) to turn it on. ----
+const GA_ID='';
+function ga(ev,p){try{if(window.gtag)gtag('event',ev,Object.assign({app_mode:IS_APP?'app':'web'},p||{}));}catch(e){}}
+if(GA_ID&&!/[?&]test=1/.test(location.search)){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());
+  gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false});gtag('set','user_properties',{app_mode:IS_APP?'app':'web'});
+  const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(g);}
 // ================= GAME LOGIC (no DOM) =================
 let ME=0; // seat index of the local player
 const HR=60,SQ3=Math.sqrt(3);
@@ -469,7 +475,7 @@ function isClient(){return !!(S&&S.mp&&window.NET&&NET.on&&!NET.isHost);}
 function act(name,...args){if(isClient()){NET.send(name,args);return;}if(!validAct(ME,name)){try{SND.sfx('error');}catch(e){}return;}ACTS[name](ME,...args);update();}
 function update(){if(isClient()){render();return;}checkWin();if(!S.mp)save();render();kick();if(S.mp&&window.NET&&NET.on)NET.publish();}
 function kick(){clearTimeout(aiTimer);if(isClient())return;if(typeof TUT!=='undefined'&&TUT.on&&!(TUT.cur()&&TUT.cur().ai))return;const a=actor();if(a===null||!S.players[a].ai||['start','lobby','mp','setup'].includes(ui.modal))return;
-  aiTimer=setTimeout(()=>{if(actor()===a){try{aiStep(a);}catch(err){console.error(err);if(S.phase==='main'&&S.cur===a&&S.rolled&&!S.pend)endTurn();}update();}},DELAY[S&&S.mp?'보통':ui.speed]);}
+  aiTimer=setTimeout(()=>{if(actor()===a){try{aiStep(a);}catch(err){console.error(err);if(S.phase==='main'&&S.cur===a&&S.rolled&&!S.pend)endTurn();}update();}},DELAY[S&&S.mp?'느림':ui.speed]);}
 
 const icon=(k,cls)=>(typeof RESICON!=='undefined'&&RESICON[k])?`<img class="ricon ${cls||''}" src="${RESICON[k]}" alt="">`:`<svg class="${cls||''}" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-${k}"/></svg>`;
 const costPips=c=>`<span class="cost">${RES.filter(k=>c[k]).map(k=>`<span class="pip bg-${k}" title="${RN[k]}">${RN[k][0]}${c[k]>1?'×'+c[k]:''}</span>`).join('')}</span>`;
@@ -2324,6 +2330,10 @@ addEventListener('resize',()=>setTimeout(fitRules,80));
     try{$('#splash').click();}catch(e){}setTimeout(()=>{try{SND.music&&SND.music('game');}catch(e){}ui.n=4;startNew(false);{const cs=(/[?&]cs=([AB])/.exec(location.search)||[0,'A'])[1];const P=cs==='B'?['#ff2a1a','#e331c5','#3a8cff','#efe6cf']:['#ff2a1a','#3a8cff','#f5c400','#2fa548'];S.players.forEach((pl,i)=>pl.color=P[i]);update();}{setTimeout(()=>{try{act['초기 배치 자동 완료']();}catch(e){}},4200);}},400);build();};
   const give=(p,o)=>{const r=S.players[p].res;for(const k in o)r[k]+=o[k];};
   const finishSetup=()=>{let g=0;while(S.phase==='setup'&&g++<200){const a=actor();if(a===null)break;aiStep(a);}update();};
+  const fakeLobby=(n,host,drop)=>{closeDialog();if(S&&$('#title').hidden){}const me={name:ui.nick||defNick(),ch:myChar(),color:ui.color||PCOL[0],joined:1};
+    const others=[['친구',CHARS[1][0],PCOL[1]],['육각왕',CHARS[2][0],PCOL[2]],['섬지기',CHARS[3][0],PCOL[3]]];NET.uid='me';NET.room='TEST1';NET.members={me};
+    for(let i=0;i<n-1;i++)NET.members['u'+i]={name:others[i][0],ch:others[i][1],color:others[i][2],joined:2+i,online:drop&&i===0?false:undefined};
+    NET.meta={status:'lobby',host:host?'me':'u0',n:4,ai:0,diff:'normal',pub:false,open:false};closeModal();MP.drawLobby();};
   const act={
     '새 게임 (인트로 포함)':()=>{closeDialog();startNew(false);},
     '초기 배치 자동 완료':finishSetup,
@@ -2353,16 +2363,24 @@ addEventListener('resize',()=>setTimeout(fitRules,80));
     '기록: 싱글 랭킹':()=>{closeDialog();showRecords('single','week');},
     '기록: 멀티 랭킹':()=>{closeDialog();showRecords('multi','week');},
     '첫 화면 (트로피 버튼)':()=>{closeModal();showTitle(true);},
-    '구름 켜기':()=>{const u=new URL(location.href);u.searchParams.delete('cloud');location.href=u;},
-    '구름 끄기':()=>{const u=new URL(location.href);u.searchParams.set('cloud','0');location.href=u;},
     '주변 장식 켜기/끄기':()=>{const d=$('#deco');if(d){d.hidden=!d.hidden;document.documentElement.classList.toggle('nowood',d.hidden);return;}const u=new URL(location.href);u.searchParams.set('deco','1');location.href=u;},
     '인원 2·3·4 바꾸기':()=>{ui.n=ui.n>=4?2:ui.n+1;startNew(false);},
     '색상 A: 빨강·파랑·노랑·초록':()=>{const u=new URL(location.href);u.searchParams.set('cs','A');location.href=u;},
     '색상 B: 빨강·분홍·파랑·하양':()=>{const u=new URL(location.href);u.searchParams.set('cs','B');location.href=u;},
-    '지붕: 텍스처 ↔ 셰이더':()=>{const u=new URL(location.href);u.searchParams.set('tx','0');location.href=u;},
+    '앱: 인터넷 없음 전체 화면':()=>{try{if(window.HexApp&&HexApp.showOffline){HexApp.showOffline();return;}}catch(e){}location.href='android/app/src/main/assets/offline.html';},
+    '앱: 게임 중 연결 끊김 창':()=>{closeDialog();if(!$('#title').hidden)hideTitle();ui.netDlg=0;dispatchEvent(new Event('offline'));},
+    '앱: 뒤로가기 버튼 누르기':()=>{hexBack();},
+    '앱: 테스트 모드 나가기':()=>{const u=new URL(location.href);u.searchParams.delete('test');location.href=u;},
+    '멀티: 대기실 (나 혼자, 방장)':()=>fakeLobby(1,true),
+    '멀티: 대기실 (친구 입장, 방장)':()=>fakeLobby(2,true),
+    '멀티: 대기실 (4명, 참가자 시점)':()=>fakeLobby(4,false),
+    '멀티: 대기실 (친구 연결 끊김)':()=>fakeLobby(3,true,true),
+    '멀티: 알림 - 친구 입장':()=>{MP.toast('<b>친구</b>이(가) 들어왔어요.');},
+    '멀티: 알림 - 나감, AI가 이어서':()=>{MP.toast('<b>친구</b>이(가) 나갔어요. AI가 이어서 플레이해요.');},
+    '멀티: 방 나가기 확인 창':()=>{fakeLobby(2,true);setTimeout(()=>MP.confirmLeave(),300);},
   };
   const build=()=>{const p=document.createElement('div');p.id='tbench';p.innerHTML='<button class="tg">테스트 ▾</button><b>게임</b>';
-    const groups={'새 게임 (인트로 포함)':'게임','정착지 짓기':'건설','도적 이동':'연출','승리 화면':'결과','시작 연출 (첫 진입)':'화면','시작 연출 (새 게임)':'화면','성능 표시':'성능 실험','성능 자동 측정':'성능 실험','실험: 그림자 끄기/켜기':'성능 실험','실험: 바다 끄기/켜기':'성능 실험','실험: 나무·숲 끄기/켜기':'성능 실험','실험: 움직이는 장식 끄기/켜기':'성능 실험','실험: 섬 위 장식 전부 끄기/켜기':'성능 실험','실험: 해상도 1배/원래':'성능 실험','기록: 내 기록':'기록·랭킹','기록: 싱글 랭킹':'기록·랭킹','기록: 멀티 랭킹':'기록·랭킹','첫 화면 (트로피 버튼)':'기록·랭킹','멀티 결과 화면':'결과','색상 A: 빨강·파랑·노랑·초록':'색상 세트'};
+    const groups={'새 게임 (인트로 포함)':'게임','정착지 짓기':'건설','도적 이동':'연출','승리 화면':'결과','앱: 인터넷 없음 전체 화면':'앱·네트워크','멀티: 대기실 (나 혼자, 방장)':'멀티 상황','시작 연출 (첫 진입)':'화면','시작 연출 (새 게임)':'화면','성능 표시':'성능 실험','성능 자동 측정':'성능 실험','실험: 그림자 끄기/켜기':'성능 실험','실험: 바다 끄기/켜기':'성능 실험','실험: 나무·숲 끄기/켜기':'성능 실험','실험: 움직이는 장식 끄기/켜기':'성능 실험','실험: 섬 위 장식 전부 끄기/켜기':'성능 실험','실험: 해상도 1배/원래':'성능 실험','기록: 내 기록':'기록·랭킹','기록: 싱글 랭킹':'기록·랭킹','기록: 멀티 랭킹':'기록·랭킹','첫 화면 (트로피 버튼)':'기록·랭킹','멀티 결과 화면':'결과','색상 A: 빨강·파랑·노랑·초록':'색상 세트'};
     const FOLD={'숲 지형':1};let box=p;Object.keys(act).forEach(k=>{if(groups[k]&&groups[k]!=='게임'&&groups[k]!==box._g){if(FOLD[groups[k]]){const d=document.createElement('details');d.innerHTML='<summary>'+groups[k]+'</summary>';p.appendChild(d);box=d;}else{const t=document.createElement('b');t.textContent=groups[k];p.appendChild(t);box=p;}box._g=groups[k];}const b=document.createElement('button');b.textContent=k;b.onclick=e=>{e.stopPropagation();try{act[k]();}catch(err){console.error(err);alert(err.message);}};box.appendChild(b);});
     p.querySelector('.tg').onclick=()=>p.classList.toggle('min');document.body.appendChild(p);};
   if(document.readyState==='complete')go();else addEventListener('load',go);})();
@@ -2395,6 +2413,21 @@ function hexBack(){try{
   $('#cNo').onclick=closeDialog;$('#cYes').onclick=()=>{closeDialog();try{window.HexApp&&HexApp.exit();}catch(e){}};return true;
 }catch(e){console.warn('back',e);return false;}}
 window.hexBack=hexBack;
+// analytics events: wrap the few entry points instead of sprinkling calls through the game
+(function(){const W=(o,k,f)=>{const orig=o[k];if(typeof orig!=='function')return;o[k]=function(...a){try{f.apply(this,a);}catch(e){}return orig.apply(this,a);};};
+  W(window,'startNew',()=>ga('game_start',{mode:'single',players:ui.n,difficulty:ui.diff}));
+  W(window,'showOver',()=>{if(!S||ui.modal==='over')return;ga('game_end',{mode:S.mp?'multi':'single',won:S.winner===ME?1:0,turns:S.turn,players:S.players.length,difficulty:S.diff});});
+  W(window,'showRecords',(tab)=>ga('records_open',{tab:tab||'me'}));
+  W(window,'showDelRecords',()=>ga('records_delete_open'));
+  W(window,'showPrivacy',()=>ga('privacy_open'));
+  W(window,'showCredits',()=>ga('credits_open'));
+  if(typeof TUT!=='undefined'){W(TUT,'start',()=>ga('tutorial_begin'));W(TUT,'exit',function(){ga(this.i>=this.steps.length-1?'tutorial_complete':'tutorial_exit',{step:this.i+1,total:this.steps.length});});}
+  if(typeof MP!=='undefined'){W(MP,'create',()=>ga('mp_create'));W(MP,'join',()=>ga('mp_join'));W(MP,'quick',()=>ga('mp_quick'));W(MP,'start',function(){ga('game_start',{mode:'multi',players:NET.meta&&NET.meta.n});});}
+})();
+// temporary test entry for the app build: a small button on the title opens the test bench (?test=1)
+if(IS_APP&&!/[?&]test=1/.test(location.search)){addEventListener('DOMContentLoaded',()=>{});setTimeout(()=>{const t=$('#title');if(!t||$('#tTest'))return;const b=document.createElement('button');b.id='tTest';b.textContent='TEST';
+  b.style.cssText='position:absolute;left:14px;top:14px;z-index:50;padding:5px 10px;font:700 11px/1 sans-serif;color:#f3d08a;background:rgba(0,0,0,.55);border:1px solid rgba(233,196,122,.6);border-radius:3px;letter-spacing:.08em';
+  b.onclick=e=>{e.stopPropagation();const u=new URL(location.href);u.searchParams.set('test','1');u.searchParams.set('app','1');location.href=u;};t.appendChild(b);},500);}
 // connection lost while playing: a plain dialog (the game itself keeps running; Firebase reconnects on its own)
 addEventListener('offline',()=>{if(!$('#title').hidden||ui.dialog)return;const mp=window.NET&&NET.on;ui.netDlg=1;
   openDialog(`<h3>인터넷 연결이 끊겼어요</h3><p>${mp?'다시 연결되면 자동으로 이어서 진행돼요.<br>연결 상태를 확인해 주세요.':'싱글 게임은 그대로 계속할 수 있어요.<br>기록은 다시 연결되면 저장돼요.'}</p><div class="row"><button class="btn sub" id="nOk">확인</button></div>`);
