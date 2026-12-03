@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="color-scheme" content="dark">
+<style>
+/* shown by the app when the game can't be loaded (no internet); same frame as the game's full popups */
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#0d0b09;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.frame{position:fixed;inset:0;background:url(frame.webp) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:-apple-system,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;padding:0 8%}
+img{width:min(34vw,300px);margin-bottom:3.2vh;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+h1{margin:0 0 1.6vh;font-size:min(4.6vh,26px);color:#f3dfae;font-weight:800}
+p{margin:0;font-size:min(3.4vh,16px);line-height:1.75;color:#d8ccb6}
+b{color:#e9c47a}
+.btn{margin-top:4vh;padding:1.6vh 4.4vh;font:inherit;font-size:min(3.6vh,17px);font-weight:800;color:#f3e2bc;background:linear-gradient(180deg,#7a2418,#4a140c);border:1px solid #c9a35a;border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,235,190,.25),0 3px 8px rgba(0,0,0,.5)}
+.btn:active{filter:brightness(1.15)}
+</style>
+</head>
+<body>
+<div class="frame" onclick="retry()">
+  <img src="logo.webp" alt="HexIsle">
+  <h1>인터넷에 연결되어 있지 않아요</h1>
+  <p>HexIsle은 섬과 그림을 인터넷으로 불러와요.<br>와이파이나 모바일 데이터를 켠 뒤 <b>다시 시도</b>해 주세요.</p>
+  <button class="btn" type="button">다시 시도</button>
+</div>
+<script>
+function retry(){try{if(window.HexApp&&HexApp.online&&!HexApp.online()){document.querySelector('h1').textContent='아직 인터넷에 연결되지 않았어요';return;}HexApp.retry();}catch(e){location.href='https://hexisle-game.github.io/';}}
+</script>
+</body>
+</html>

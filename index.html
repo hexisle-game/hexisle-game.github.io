@@ -30,9 +30,9 @@
 <script>window.LOGO_URL="assets/ui/logo.webp";</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@300..900&display=swap">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="common.css?v=2">
-<link rel="stylesheet" href="pc.css?v=2">
-<link rel="stylesheet" href="mobile.css?v=2">
+<link rel="stylesheet" href="common.css?v=4">
+<link rel="stylesheet" href="pc.css?v=4">
+<link rel="stylesheet" href="mobile.css?v=4">
 
 
 
@@ -51,7 +51,7 @@
   </div>
   <div class="tools">
     <button id="camReset" class="ib" data-tip="보드를 처음 시점으로 되돌려요"><img class="uico" src="assets/ui2/reset.webp" alt=""><span class="lb">시점 초기화</span></button>
-    <button id="fsBtn" class="ib" hidden><img class="uico fs-in" src="assets/ui2/fullscreen.webp" alt=""><img class="uico fs-out" src="assets/ui2/exit_fullscreen.webp" alt=""><span class="lb">전체화면 켜기</span></button>
+    <button id="fsBtn" class="ib" hidden><img class="uico fs-in" src="assets/ui2/fullscreen.webp" alt=""><img class="uico fs-out" src="assets/ui2/exit_fullscreen.webp" alt=""><span class="lb">전체화면 켜기</span></button><button id="sndQ" class="ib" hidden><img class="uico" src="assets/ui2/sound.webp" alt=""><span class="lb">사운드</span></button>
     <button id="tExit" class="ib tut-only" hidden><svg class="gico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><defs><linearGradient id="gge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbe6b4"/><stop offset=".55" stop-color="#d9ac68"/><stop offset="1" stop-color="#a87a42"/></linearGradient></defs><g stroke="#3a2412" stroke-width="3.2" transform="translate(.7 .9)" opacity=".85"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 8l-4 4 4 4M6 12h10"/></g><g stroke="url(#gge)" stroke-width="2.4"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M10 8l-4 4 4 4M6 12h10"/></g></svg><span class="lb">나가기</span></button>
     <div class="setwrap">
       <button id="setBtn" class="ib" aria-label="설정" aria-haspopup="true" aria-expanded="false" data-tip="설정"><img class="uico" src="assets/ui2/settings.webp" alt=""></button>
@@ -60,16 +60,17 @@
         <button id="sndBtn" class="mi" role="menuitem">사운드</button>
         <button id="tipBtn" class="mi tg" role="menuitemcheckbox">툴팁</button>
         <button id="hintBtn" class="mi tg" role="menuitemcheckbox" hidden style="display:none">힌트</button>
-        <div class="msep"></div>
-        <button id="gfxBtn" class="mi tg" role="menuitemcheckbox">고화질 그래픽</button>
+        <button id="gfxBtn" class="mi tg" role="menuitemcheckbox" hidden>고화질 그래픽</button>
+        <div class="mi mrow" id="speedRow"><span>AI 속도</span><span class="seg" id="speedSeg"><button data-sp="느림">느림</button><button data-sp="보통">보통</button><button data-sp="빠름">빠름</button></span></div>
         <div class="mi mrow" id="gfxRow"><span>그래픽</span><span class="seg" id="gfxSeg"><button data-g="auto">자동</button><button data-g="0">높음</button><button data-g="1">보통</button><button data-g="2">낮음</button></span></div>
-        <div class="mi mrow"><span>AI 속도</span><span class="seg" id="speedSeg"><button data-sp="느림">느림</button><button data-sp="보통">보통</button><button data-sp="빠름">빠름</button></span></div>
-        <button id="fbBtn" class="mi" role="menuitem" hidden>오류 신고</button>
         <div class="msep2"></div>
         <button id="newBtn" class="mi" role="menuitem">새 게임</button>
         <button id="homeBtn" class="mi" role="menuitem" hidden>메인으로 가기</button>
         <button id="leaveBtn" class="mi" role="menuitem" hidden>방 나가기</button>
-        <button id="creditBtn" class="credit-link">Credits &amp; Licenses</button></div>
+        <div class="msep2"></div>
+        <button id="fbBtn" class="mi" role="menuitem" hidden>오류 신고</button>
+        <button id="privBtn" class="mi" role="menuitem">개인정보처리방침</button>
+        <button id="creditBtn" class="mi" role="menuitem">크레딧 &amp; 라이선스</button></div>
       </div>
     </div>
   </div>
@@ -109,6 +110,8 @@
 
 <script>document.getElementById('logoImg')&&(document.getElementById('logoImg').src='assets/logo_game.webp');</script>
 <script id="logic">
+// running inside the HexIsle Android app (its WebView adds "HexIsleApp" to the user agent; ?app=1 to preview): always fullscreen landscape
+const IS_APP=/HexIsleApp/.test(navigator.userAgent)||/[?&]app=1/.test(location.search);if(IS_APP)document.documentElement.classList.add("in-app");
 // ================= GAME LOGIC (no DOM) =================
 let ME=0; // seat index of the local player
 const HR=60,SQ3=Math.sqrt(3);
@@ -466,7 +469,7 @@ function isClient(){return !!(S&&S.mp&&window.NET&&NET.on&&!NET.isHost);}
 function act(name,...args){if(isClient()){NET.send(name,args);return;}if(!validAct(ME,name)){try{SND.sfx('error');}catch(e){}return;}ACTS[name](ME,...args);update();}
 function update(){if(isClient()){render();return;}checkWin();if(!S.mp)save();render();kick();if(S.mp&&window.NET&&NET.on)NET.publish();}
 function kick(){clearTimeout(aiTimer);if(isClient())return;if(typeof TUT!=='undefined'&&TUT.on&&!(TUT.cur()&&TUT.cur().ai))return;const a=actor();if(a===null||!S.players[a].ai||['start','lobby','mp','setup'].includes(ui.modal))return;
-  aiTimer=setTimeout(()=>{if(actor()===a){try{aiStep(a);}catch(err){console.error(err);if(S.phase==='main'&&S.cur===a&&S.rolled&&!S.pend)endTurn();}update();}},DELAY[ui.speed]);}
+  aiTimer=setTimeout(()=>{if(actor()===a){try{aiStep(a);}catch(err){console.error(err);if(S.phase==='main'&&S.cur===a&&S.rolled&&!S.pend)endTurn();}update();}},DELAY[S&&S.mp?'보통':ui.speed]);}
 
 const icon=(k,cls)=>(typeof RESICON!=='undefined'&&RESICON[k])?`<img class="ricon ${cls||''}" src="${RESICON[k]}" alt="">`:`<svg class="${cls||''}" viewBox="0 0 24 24" aria-hidden="true"><use href="#ic-${k}"/></svg>`;
 const costPips=c=>`<span class="cost">${RES.filter(k=>c[k]).map(k=>`<span class="pip bg-${k}" title="${RN[k]}">${RN[k][0]}${c[k]>1?'×'+c[k]:''}</span>`).join('')}</span>`;
@@ -2367,6 +2370,39 @@ addEventListener('resize',()=>setTimeout(fitRules,80));
 window.addEventListener('contextmenu',e=>{const t=e.target;if(!(t&&t.closest&&t.closest('input,textarea'))){e.preventDefault();e.stopPropagation();}},true);window.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button>2)e.preventDefault();if(e.pointerType==='mouse'&&e.button===2&&!(e.target&&e.target.closest&&e.target.closest('input,textarea'))){e.preventDefault();e.stopImmediatePropagation();}},true);window.addEventListener('auxclick',e=>e.preventDefault(),true);document.oncontextmenu=e=>{const t=e.target;return !!(t&&t.closest&&t.closest('input,textarea'));};document.addEventListener('dragstart',e=>e.preventDefault());
 setInterval(()=>{try{if(typeof W!=='undefined'&&W.ok)addDeco();}catch(e){}},500);
 {const b=document.getElementById('creditBtn');if(b)b.onclick=e=>{e.stopPropagation();showCredits();};}
+{const b=document.getElementById('privBtn');if(b)b.onclick=e=>{e.stopPropagation();showPrivacy();};}
+// ---- Android back button (the app calls window.hexBack(); true = handled here) ----
+// Always one step back along the player's own path: dialog -> settings -> tab -> popup -> build mode -> leave game -> quit app.
+const TABH={modal:null,stack:[]};
+document.addEventListener('click',e=>{const t=e.target.closest('.mtab');if(!t||t.classList.contains('on'))return;const cur=document.querySelector('.mtab.on');if(!cur)return;
+  if(TABH.modal!==ui.modal){TABH.modal=ui.modal;TABH.stack=[];}TABH.stack.push(cur.dataset.t);},true);
+function hexBack(){try{
+  if(ui.splash||$('#boot')&&$('#boot').classList.contains('on'))return true;
+  if(!$('#dialog').hidden){const no=$('#dsheet').querySelector('#cNo,#rnNo,#rdNo,#rnBack,#crOk,#rdOk,#mOk,#pxOk,#rnDone');if(no)no.click();else closeDialog();return true;}
+  if(!$('#setMenu').hidden){$('#setX').click();return true;}
+  {const pop=$('#pop');if(pop&&!pop.hidden){pop.hidden=true;return true;}}
+  if(ui.modal){
+    if(TABH.modal===ui.modal&&TABH.stack.length){const t=TABH.stack.pop();const el=document.querySelector(`.mtab[data-t="${t}"]`);if(el){const keep=TABH.stack.slice();el.click();TABH.stack=keep;return true;}}
+    if(['discard','steal','offer'].includes(ui.modal))return true;
+    if(ui.modal==='over'){const c=$('#oClose');if(c)c.click();return true;}
+    if(ui.modal==='lobby'){if(window.NET&&NET.on)MP.confirmLeave();return true;}
+    const x=$('#fx');if(x)x.click();else closeModal();return true;}
+  if($('#result')){const c=$('#oClose');if(c)c.click();return true;}
+  if(typeof TUT!=='undefined'&&TUT.on){$('#tExit').click();return true;}
+  if($('#title').hidden){if(ui.mode){ui.mode=null;update();return true;}
+    if(window.NET&&NET.on)MP.confirmLeave();else $('#homeBtn').onclick();return true;}
+  openDialog(`<h3>게임을 종료할까요?</h3><div class="row"><button class="btn" id="cNo">계속하기</button><button class="btn sub" id="cYes">종료</button></div>`);
+  $('#cNo').onclick=closeDialog;$('#cYes').onclick=()=>{closeDialog();try{window.HexApp&&HexApp.exit();}catch(e){}};return true;
+}catch(e){console.warn('back',e);return false;}}
+window.hexBack=hexBack;
+// connection lost while playing: a plain dialog (the game itself keeps running; Firebase reconnects on its own)
+addEventListener('offline',()=>{if(!$('#title').hidden||ui.dialog)return;const mp=window.NET&&NET.on;ui.netDlg=1;
+  openDialog(`<h3>인터넷 연결이 끊겼어요</h3><p>${mp?'다시 연결되면 자동으로 이어서 진행돼요.<br>연결 상태를 확인해 주세요.':'싱글 게임은 그대로 계속할 수 있어요.<br>기록은 다시 연결되면 저장돼요.'}</p><div class="row"><button class="btn sub" id="nOk">확인</button></div>`);
+  $('#nOk').onclick=()=>{ui.netDlg=0;closeDialog();};});
+addEventListener('online',()=>{if(ui.netDlg&&$('#nOk')){ui.netDlg=0;closeDialog();}try{RK.flush();}catch(e){}});
+function showPrivacy(){openDialog(`<h3>개인정보처리방침</h3><div class="credits privacy" id="pvBody"><p class="cmuted" style="margin-top:0!important">불러오는 중…</p></div><div class="row"><button class="btn sub" id="crOk">확인</button></div>`,'dlg-cr');$('#crOk').onclick=closeDialog;
+  fetch('privacy.html',{cache:'no-cache'}).then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,'text/html');const m=d.getElementById('privacy');const box=$('#pvBody');if(!m||!box)return;m.querySelector('h1')&&m.querySelector('h1').remove();box.innerHTML=m.innerHTML;box.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener';});})
+  .catch(()=>{const box=$('#pvBody');if(box)box.innerHTML='<p>인터넷에 연결되면 다시 열어 주세요.</p>';});}
 setTimeout(()=>{try{addSetIcons();}catch(e){}},0);
 
 const DIFF=[['easy','쉬움','AI가 자주 쉬고 거래에 너그러워요'],['normal','보통','기본 전략으로 플레이해요'],['hard','어려움','선두를 견제하고 자원 보너스를 받아요']];
@@ -2402,14 +2438,44 @@ const SICO={
  tipBtn:'<path d="M4 5.5 H20 V15.5 H11 L7 19.5 V15.5 H4 Z"/><path d="M12 9.6 V12.8 M12 7.2 V7.4"/>',
  hintBtn:'<path d="M9 17 H15 M10 20 H14"/><path d="M8.6 14 C6.4 12.4 5.8 9.4 7.2 7.1 C8.4 5.1 10.3 4.2 12 4.2 C13.7 4.2 15.6 5.1 16.8 7.1 C18.2 9.4 17.6 12.4 15.4 14 L15 17 H9 Z"/>',
  gfxBtn:'<path d="M6.5 5 H17.5 L21 9.5 L12 20 L3 9.5 Z"/><path d="M3 9.5 H21"/>',
+ privBtn:'<path d="M12 3.5 L19.5 6.5 V11.5 C19.5 16 16.3 19.3 12 20.5 C7.7 19.3 4.5 16 4.5 11.5 V6.5 Z"/><path d="M9 12 L11.2 14.2 L15.2 10"/>',
+ creditBtn:'<path d="M6.5 4 H16.5 L19.5 7 V20 H6.5 Z"/><path d="M9.5 9.5 H16.5 M9.5 13 H16.5 M9.5 16.5 H13.5"/>',
  aiSpeed:'<path d="M6.5 3.5 H17.5 M6.5 20.5 H17.5"/><path d="M7.5 3.5 C7.5 8.5 12 9.5 12 12 C12 14.5 7.5 15.5 7.5 20.5 M16.5 3.5 C16.5 8.5 12 9.5 12 12 C12 14.5 16.5 15.5 16.5 20.5"/>'};
 function sicoSVG(k){const p=SICO[k];return `<svg class="sico" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g stroke="#3a2412" stroke-width="3.2" transform="translate(.7 .9)" opacity=".85">${p}</g><g stroke="url(#ggs)" stroke-width="2.2">${p}</g></svg>`;}
-function addSetIcons(){['newBtn','homeBtn','fbBtn','rulesBtn','sndBtn','leaveBtn','tipBtn','hintBtn','gfxBtn'].forEach(id=>{const b=document.getElementById(id);if(b&&!b.querySelector('.sico'))b.insertAdjacentHTML('afterbegin',sicoSVG(id));});
-  const sp=document.querySelector('#setMenu .mrow');if(sp&&!sp.querySelector('.sico'))sp.insertAdjacentHTML('afterbegin',sicoSVG('aiSpeed'));document.documentElement.classList.add('sico-on');}
+function addSetIcons(){['newBtn','homeBtn','fbBtn','rulesBtn','sndBtn','leaveBtn','tipBtn','hintBtn','gfxBtn','privBtn','creditBtn'].forEach(id=>{const b=document.getElementById(id);if(b&&!b.querySelector('.sico'))b.insertAdjacentHTML('afterbegin',sicoSVG(id));});
+  [['speedRow','aiSpeed'],['gfxRow','gfxBtn']].forEach(([id,k])=>{const r=document.getElementById(id);if(r&&!r.querySelector('.sico'))r.insertAdjacentHTML('afterbegin',sicoSVG(k));});document.documentElement.classList.add('sico-on');}
 function noiseTile(){if(noiseTile.d)return;noiseTile.d=1;const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),im=x.createImageData(128,128);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}x.putImageData(im,0,0);document.documentElement.style.setProperty('--noise',`url(${c.toDataURL()})`);}
-function showCredits(){openDialog(`<h3>Credits &amp; Licenses</h3><div class="credits">
-  <p class="cmuted" style="margin-top:0!important">3D 모델 (Sketchfab)</p><ul class="crlist"><li><b>정착지</b> — <a href="https://sketchfab.com/3d-models/cozy--x--cottage-three-2b7aa00cb4384e67af49ba31ce56ee58" target="_blank" rel="noopener">Cozy_{-X-}_Cottage-ThreE</a><br>by <a href="https://sketchfab.com/XX-XX" target="_blank" rel="noopener">-X-ScornGames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>도시</b> — <a href="https://sketchfab.com/3d-models/fantasycastle3dmodel-2b47b3c474534580bac56ea6ce72263e" target="_blank" rel="noopener">fantasy castle 3d model</a><br>by <a href="https://sketchfab.com/jusaav.2022" target="_blank" rel="noopener">JuanSaavedraSegura</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>풍차</b> — <a href="https://sketchfab.com/3d-models/stylized-windmill-work-in-progress-13f186b788e54d4ab7f35611e79d2e71" target="_blank" rel="noopener">Stylized Windmill (Work in progress)</a><br>by <a href="https://sketchfab.com/dangry" target="_blank" rel="noopener">Daniel Gryningstjerna</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>산(암석)</b> — <a href="https://sketchfab.com/3d-models/lush-crater-4e1490b0597d4dc1a42b6c9a1e577625" target="_blank" rel="noopener">Lush Crater</a><br>by <a href="https://sketchfab.com/PukarS" target="_blank" rel="noopener">Pukar Shiwakoti</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>낮은 흙산(벽돌)</b> — <a href="https://sketchfab.com/3d-models/desert-rocks-fea49e7d365d4f46a0f2da1d22b68f80" target="_blank" rel="noopener">Desert rocks</a><br>by <a href="https://sketchfab.com/WSVideoCarta" target="_blank" rel="noopener">WeSVa</a> · <a href="https://sketchfab.com/licenses" target="_blank" rel="noopener">Sketchfab Standard</a> · 크기·색 조정</li><li><b>나무</b> — <a href="https://sketchfab.com/3d-models/low-poly-forest-tree-pack-5ff5a51e74324845a4e4905f182dfb2b" target="_blank" rel="noopener">Low Poly Forest Tree Pack</a><br>by <a href="https://sketchfab.com/99.Miles" target="_blank" rel="noopener">99.Miles</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>나무</b> — <a href="https://sketchfab.com/3d-models/lowpoly-tree-b562b2e9f029440c804b4b6d36ebe174" target="_blank" rel="noopener">Lowpoly Tree</a><br>by <a href="https://sketchfab.com/dionne" target="_blank" rel="noopener">dionne</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>나무</b> — <a href="https://sketchfab.com/3d-models/tree-72c92ba005df4ff3a61063510abae539" target="_blank" rel="noopener">Tree</a><br>by <a href="https://sketchfab.com/SketchyB0t_3D_Fabrication" target="_blank" rel="noopener">SketchyBot</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>나무</b> — <a href="https://sketchfab.com/3d-models/low-poly-trees-flowers-and-grass-442904f26b87407d98871b50b49c4169" target="_blank" rel="noopener">Low poly trees, flowers and grass</a><br>by <a href="https://sketchfab.com/marciomeireles" target="_blank" rel="noopener">Márcio Meireles</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>나무</b> — <a href="https://sketchfab.com/3d-models/hill-top-tree-25f7a45343724eab93520a966f8c7843" target="_blank" rel="noopener">Hill Top Tree</a><br>by <a href="https://sketchfab.com/Kadota" target="_blank" rel="noopener">Kadota</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>나무</b> — <a href="https://sketchfab.com/3d-models/tree-lowpoly-f4bfb06999c342c5920368ff8c71088c" target="_blank" rel="noopener">Tree_LowPoly</a><br>by <a href="https://sketchfab.com/ArturoA.Meza" target="_blank" rel="noopener">ArturoA.Meza</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>야자수</b> — <a href="https://sketchfab.com/3d-models/palm-trees-55690379305145488e20afb05fc687e6" target="_blank" rel="noopener">Palm Trees</a><br>by <a href="https://sketchfab.com/erroratten" target="_blank" rel="noopener">Erroratten</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>부두</b> — <a href="https://sketchfab.com/3d-models/simple-wooden-pier-or-dock-5bf117cb734a46559d10971c3098165c" target="_blank" rel="noopener">Simple Wooden Pier or Dock</a><br>by <a href="https://sketchfab.com/jungle_jim" target="_blank" rel="noopener">Jungle Jim</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>항구 좌판</b> — <a href="https://sketchfab.com/3d-models/medieval-market-stall-asset-24-7b01f8c6175648c6b3d83b6d4058f971" target="_blank" rel="noopener">Medieval Market Stall Asset 2/4</a><br>by <a href="https://sketchfab.com/UgurYksk" target="_blank" rel="noopener">Uğur Yakışık</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>등대</b> — <a href="https://sketchfab.com/3d-models/lighthouse-01-f62ff1dd93fe4044a4213670367a160f" target="_blank" rel="noopener">Lighthouse 01</a><br>by <a href="https://sketchfab.com/azizi16" target="_blank" rel="noopener">Ahmad Azizi</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>범선</b> — <a href="https://sketchfab.com/3d-models/old-pirates-ship-ca1fd59494a64abf813c6833d6a36aa9" target="_blank" rel="noopener">Old pirates ship</a><br>by <a href="https://sketchfab.com/White_sniper" target="_blank" rel="noopener">White_sniper</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>범선</b> — <a href="https://sketchfab.com/3d-models/anno-1401-explorer-ship-d9176932e4c64077b867a16efeedb0b7" target="_blank" rel="noopener">ANNO 1401 - Explorer Ship</a><br>by <a href="https://sketchfab.com/mixmamo.studio" target="_blank" rel="noopener">Mixmamo.studio</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>갈매기</b> — <a href="https://sketchfab.com/3d-models/seagull-dc42ffc81c86480e9e7f7752fa134174" target="_blank" rel="noopener">Seagull</a><br>by <a href="https://sketchfab.com/Dayvable" target="_blank" rel="noopener">Dayvable</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>해안 오두막</b> — <a href="https://sketchfab.com/3d-models/sea-shack-7ef8de84a24e47a3be7a54ccccd0904a" target="_blank" rel="noopener">Sea shack</a><br>by <a href="https://sketchfab.com/Kimppo" target="_blank" rel="noopener">Kimppo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>보트</b> — <a href="https://sketchfab.com/3d-models/boat-5cdc4fc134e84a8d97fb2d3ffaf5c5fb" target="_blank" rel="noopener">Boat</a><br>by <a href="https://sketchfab.com/bumstrum" target="_blank" rel="noopener">DJMaesen</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>돛단배</b> — <a href="https://sketchfab.com/3d-models/lowpoly-boat-01d38186dfdb44fe980cc8e72f475225" target="_blank" rel="noopener">Lowpoly Boat</a><br>by <a href="https://sketchfab.com/Macaroniii" target="_blank" rel="noopener">Macaroni</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>트랙터</b> — <a href="https://sketchfab.com/3d-models/low-poly-tractor-2238874c9473486fb6826c9be4f5a5ed" target="_blank" rel="noopener">low-poly tractor</a><br>by <a href="https://sketchfab.com/Saorix" target="_blank" rel="noopener">Saorix</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 크기·색 조정</li><li><b>도적</b> — <a href="https://sketchfab.com/3d-models/cartoon-style-grim-reaper-56ab37a1ae00418a8f3857face21fe45" target="_blank" rel="noopener">Cartoon Style Grim Reaper</a><br>by <a href="https://sketchfab.com/utudesign" target="_blank" rel="noopener">Utu Design</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 색상 변경 및 경량화</li></ul>
-  <p class="cmuted">배경음악·효과음·영상: Pixabay (Pixabay Content License)<br>첫 화면 반짝임 입자: Kenney Particle Pack (CC0)<br>글꼴: Hahmlet (SIL Open Font License) · 3D 엔진: three.js (MIT)</p></div><div class="row"><button class="btn sub" id="crOk">확인</button></div>`,'dlg-cr');$('#crOk').onclick=closeDialog;}
+// every CC BY model used in the game must be credited here (title, author, source, license, changes)
+const CREDITS=[
+ ['정착지','Cozy_{-X-}_Cottage-ThreE','cozy--x--cottage-three-2b7aa00cb4384e67af49ba31ce56ee58','-X-ScornGames','XX-XX','크기·지붕 색 변경, 바닥 제거'],
+ ['도시','fantasy castle 3d model','fantasycastle3dmodel-2b47b3c474534580bac56ea6ce72263e','JuanSaavedraSegura','jusaav.2022','크기·지붕 색 변경'],
+ ['풍차','Stylized Windmill (Work in progress)','stylized-windmill-work-in-progress-13f186b788e54d4ab7f35611e79d2e71','Daniel Gryningstjerna','dangry','크기 조정'],
+ ['광석 산','Lush Crater','lush-crater-4e1490b0597d4dc1a42b6c9a1e577625','Pukar Shiwakoti','PukarS','모양·색 조정'],
+ ['나무','Low Poly Forest Tree Pack','low-poly-forest-tree-pack-5ff5a51e74324845a4e4905f182dfb2b','99.Miles','99.Miles','일부 나무만 사용'],
+ ['나무','Lowpoly Tree','lowpoly-tree-b562b2e9f029440c804b4b6d36ebe174','dionne','dionne',''],
+ ['나무','Tree','tree-72c92ba005df4ff3a61063510abae539','SketchyBot','SketchyB0t_3D_Fabrication',''],
+ ['나무','Low poly trees, flowers and grass','low-poly-trees-flowers-and-grass-442904f26b87407d98871b50b49c4169','Márcio Meireles','marciomeireles','일부만 사용'],
+ ['나무','Hill Top Tree','hill-top-tree-25f7a45343724eab93520a966f8c7843','Kadota','Kadota',''],
+ ['나무','Tree_LowPoly','tree-lowpoly-f4bfb06999c342c5920368ff8c71088c','ArturoA.Meza','ArturoA.Meza',''],
+ ['야자수','Palm Trees','palm-trees-55690379305145488e20afb05fc687e6','Erroratten','erroratten',''],
+ ['도적','Cartoon Style Grim Reaper','cartoon-style-grim-reaper-56ab37a1ae00418a8f3857face21fe45','Utu Design','utudesign','크기·재질 조정'],
+ ['부두','Simple Wooden Pier or Dock','simple-wooden-pier-or-dock-5bf117cb734a46559d10971c3098165c','Jungle Jim','jungle_jim',''],
+ ['등대','Lighthouse 01','lighthouse-01-f62ff1dd93fe4044a4213670367a160f','Ahmad Azizi','azizi16',''],
+ ['항구 좌판','Medieval Market Stall Asset 2/4','medieval-market-stall-asset-24-7b01f8c6175648c6b3d83b6d4058f971','Uğur Yakışık','UgurYksk',''],
+ ['해안 오두막','Sea shack','sea-shack-7ef8de84a24e47a3be7a54ccccd0904a','Kimppo','Kimppo','물·바닥 제거'],
+ ['배','Old pirates ship','old-pirates-ship-ca1fd59494a64abf813c6833d6a36aa9','White_sniper','White_sniper',''],
+ ['배','ANNO 1401 - Explorer Ship','anno-1401-explorer-ship-d9176932e4c64077b867a16efeedb0b7','Mixmamo.studio','mixmamo.studio',''],
+ ['보트','Boat','boat-5cdc4fc134e84a8d97fb2d3ffaf5c5fb','DJMaesen','bumstrum',''],
+ ['돛단배','Lowpoly Boat','lowpoly-boat-01d38186dfdb44fe980cc8e72f475225','Macaroni','Macaroniii',''],
+ ['갈매기','Seagull','seagull-dc42ffc81c86480e9e7f7752fa134174','Dayvable','Dayvable',''],
+ ['트랙터','low-poly tractor','low-poly-tractor-2238874c9473486fb6826c9be4f5a5ed','Saorix','Saorix','']];
+function showCredits(){const A=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;const CC=A('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0');
+  const li=CREDITS.map(([what,title,slug,who,user,chg])=>`<li><b>${what}</b> — ${A('https://sketchfab.com/3d-models/'+slug,title.replace(/</g,'&lt;'))}<br>by ${A('https://sketchfab.com/'+user,who)} · ${CC}${chg?` · ${chg}`:''}</li>`).join('');
+  openDialog(`<h3>크레딧 &amp; 라이선스</h3><div class="credits">
+  <p class="cmuted" style="margin-top:0!important">3D 모델 (Sketchfab)</p><ul class="crlist">${li}
+  <li><b>벽돌 산</b> — Desert rocks<br>by ${A('https://sketchfab.com/WSVideoCarta','WeSVa')} · Sketchfab Standard License · 모양·색 조정</li></ul>
+  <p class="cmuted">지형·말·카드 텍스처: ${A('https://polyhaven.com/','Poly Haven')} (CC0)<br>배경음악·효과음·영상: ${A('https://pixabay.com/','Pixabay')} (Pixabay Content License)<br>첫 화면 반짝임 입자: ${A('https://kenney.nl/','Kenney')} Particle Pack (CC0)<br>글꼴: Hahmlet, 레벨업(LevelUp) (SIL Open Font License 1.1)<br>3D 엔진: ${A('https://threejs.org/','three.js')} (MIT)</p>
+  <p class="cmuted">CC BY 4.0 모델은 게임에 맞게 크기·색·재질을 조정했거나 일부만 사용했어요.</p></div><div class="row"><button class="btn sub" id="crOk">확인</button></div>`,'dlg-cr');$('#crOk').onclick=closeDialog;}
 
 // table dressing around the sea: curtains, valance and corner props, darkened behind the UI (pointer-transparent)
 
@@ -2648,7 +2714,7 @@ function showRecords(tab,per,keep){tab=tab||'me';per=per||ui.rkPer||'week';ui.rk
     const card=(t,k,extra)=>{const m=L[k];return `<div class="rc-card"><h4>${t}</h4><div class="rank">주간 <b>${rkTxt(k,'week')}</b> · 전체 <b>${rkTxt(k,'all')}</b></div><div class="big"><div><b>${m.g}</b><span>판수</span></div><div><b>${m.w}</b><span>${extra}</span></div><div><b>${pct(m.w,m.g)}%</b><span>승률</span></div><div><b>${m.p}</b><span>점수</span></div></div></div>`;};
     const dl={easy:'쉬움',normal:'보통',hard:'어려움'};const DIF=['easy','normal','hard'].map(k=>{const [w,g]=L.s.d[k]||[0,0];return `<div class="rc-diff"><span>${dl[k]}</span><div class="rc-bar"><i style="width:${pct(w,g)}%"></i></div><span>${w}승 / ${g}판</span></div>`;}).join('');
     const RC=L.recent.length?L.recent.map(g=>{const dt=new Date(g.t);return `<li><span class="d">${dt.getMonth()+1}.${dt.getDate()}</span><span>${g.mp?`멀티 · ${g.n}인`:`싱글 · ${dl[g.diff]||''}`}</span><span class="rc-res ${g.won||g.rank===1?'w':'l'}">${g.mp?(g.rank===1?'1등':g.rank+'등'):(g.won?'승리':'패배')}</span><span class="pt">${g.pt?'+'+g.pt:'-'}</span></li>`;}).join(''):'<li class="rc-empty">아직 끝까지 마친 게임이 없어요.</li>';
-    right=`<div class="rc-scroll"><div class="rc-me">${avHTML({ch:myChar(),color:RCRING},'')}<div><div class="nm">${(ui.regNick||ui.nick||defNick()).replace(/</g,'&lt;')}</div><div class="sub">${ui.regNick?'랭킹에 참여 중이에요':'닉네임을 등록하면 랭킹에 올라가요'}</div></div><button class="rcbtn" id="rcReg">${ui.regNick?'닉네임 수정':'닉네임 등록'}</button></div>
+    right=`<div class="rc-scroll"><div class="rc-me">${avHTML({ch:myChar(),color:RCRING},'')}<div><div class="nm">${(ui.regNick||ui.nick||defNick()).replace(/</g,'&lt;')}</div><div class="sub">${ui.regNick?'랭킹에 참여 중이에요':'닉네임을 등록하면 랭킹에 올라가요'}</div></div><div class="rcbtns"><button class="rcbtn" id="rcReg">${ui.regNick?'닉네임 수정':'닉네임 등록'}</button><button class="rcbtn rcdel" id="rcDel">기록 삭제</button></div></div>
       <div class="rc-cards">${card('싱글','s','승리')}${card('멀티','m','1등')}</div><div class="rc-sec">싱글 난이도별</div>${DIF}<div class="rc-sec" style="margin-top:26px">최근 게임</div><ul class="rc-recent">${RC}</ul></div>`;}
   else{const m=tab==='single'?'s':'m';const r=rcAsync('l'+m+per,()=>RK.list(m,per));const rr=ui.regNick&&RK.pts(m,per)>0?rcAsync('r'+m+per,()=>RK.rank(m,per)):{v:null};
     let list;if(r.wait)list='<li class="rk-msg">랭킹을 불러오는 중이에요…</li>';else if(r.err){list='<li class="rk-msg">랭킹을 불러오지 못했어요.<br>잠시 후 다시 열어 주세요.</li>';}
@@ -2660,8 +2726,19 @@ function showRecords(tab,per,keep){tab=tab||'me';per=per||ui.rkPer||'week';ui.rk
   if(err)foot=`<p class="fhint">서버에 연결하지 못해 순위를 표시하지 못했어요.</p>`;
   frame('records','기록','',left,right,foot);if(keep){const n=$('.sheet-records .rc-scroll');if(n)n.scrollTop=scTop;}
   document.querySelectorAll('.sheet-records .mtab').forEach(b=>b.onclick=()=>{showRecords(b.dataset.t);const sh=$('#sheet');sh.classList.remove('fin','fin2');void sh.offsetWidth;sh.classList.add('fin2');clearTimeout(ui.fin2T);ui.fin2T=setTimeout(()=>sh.classList.remove('fin2'),900);});
-  segBind('rkPer',v=>showRecords(tab,v));for(const id of ['#rcReg','#rkReg']){const rg=$(id);if(rg)rg.onclick=()=>showRegNick(()=>showRecords(tab,per));}
+  segBind('rkPer',v=>showRecords(tab,v));for(const id of ['#rcReg','#rkReg']){const rg=$(id);if(rg)rg.onclick=()=>showRegNick(()=>showRecords(tab,per));}{const dl=$('#rcDel');if(dl)dl.onclick=()=>showDelRecords();}
   $('#fx').onclick=()=>{closeModal();if(!$('#title').hidden)showTitle(true);};}
+// delete everything this device has stored about the player: server stats, ranking rows, the nickname claim, local records
+async function delRecords(){const nick=ui.regNick;await RK.conn();const uid=NET.uid,db=MP.db;const key=n=>'nicks/'+encodeURIComponent(n).replace(/\./g,'%2E');
+  const ops=[db.ref('stats/'+uid).remove()];for(const per of ['all','w'+RK.wk()])for(const m of ['s','m'])ops.push(db.ref(`rank/${per}/${m}/${uid}`).remove());
+  if(nick)ops.push(db.ref(key(nick)).transaction(cur=>cur===uid?null:undefined));await Promise.all(ops);}
+function showDelRecords(){openDialog(`<h3>기록을 삭제할까요?</h3><p>게임 기록, 랭킹 점수${ui.regNick?', 등록한 닉네임':''}이 서버와 이 기기에서 모두 지워져요.<br><span class="muted">지운 기록은 되돌릴 수 없어요.</span></p>
+    <div class="row"><button class="btn" id="rdNo">취소</button><button class="btn sub" id="rdYes">삭제</button></div>`,'dlg-reg');
+  $('#rdNo').onclick=closeDialog;
+  $('#rdYes').onclick=async()=>{const y=$('#rdYes');y.disabled=true;y.textContent='삭제 중…';let ok=true;try{await rkTO(delRecords(),15000);}catch(e){ok=false;}
+    if(!ok){openDialog(`<h3>삭제하지 못했어요</h3><p>서버에 연결하지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 시도해 주세요.</p><div class="row"><button class="btn sub" id="rdOk">확인</button></div>`,'dlg-reg');$('#rdOk').onclick=closeDialog;return;}
+    try{localStorage.removeItem(RK.K);}catch(e){}RK.L=null;RK.cache={};ui.regNick=undefined;try{saveUi();}catch(e){}
+    openDialog(`<h3>기록을 삭제했어요</h3><p>새로 게임을 마치면 기록이 처음부터 다시 쌓여요.</p><div class="row"><button class="btn sub" id="rdOk">확인</button></div>`,'dlg-reg');$('#rdOk').onclick=()=>{closeDialog();if(ui.modal==='records')showRecords('me');};};}
 // nickname registration: names are unique across players (nicks/{name} holds the owner's uid)
 async function nickFree(v){await RK.conn();const sn=await MP.db.ref('nicks/'+encodeURIComponent(v).replace(/\./g,'%2E')).once('value');return !sn.exists()||sn.val()===NET.uid;}
 async function nickClaim(v,old){await RK.conn();const key=n=>'nicks/'+encodeURIComponent(n).replace(/\./g,'%2E');
@@ -2765,7 +2842,7 @@ function fitChrome(){const h=document.querySelector('header.top');if(h)document.
   if(sb)document.documentElement.style.setProperty('--sbH',(HUDQ.matches?sb.offsetHeight:0)+'px');
   if(W.ok)fitCam(false);}
 fitChrome();window.addEventListener('resize',fitChrome);try{document.fonts.ready.then(fitChrome);}catch(e){}
-{const fb=$('#fsBtn');const el=document.documentElement;const can=document.fullscreenEnabled||document.webkitFullscreenEnabled;fb.hidden=!can;
+{const fb=$('#fsBtn');const el=document.documentElement;const can=document.fullscreenEnabled||document.webkitFullscreenEnabled;fb.hidden=!can||IS_APP;{const q=$('#sndQ');q.hidden=!IS_APP;q.onclick=e=>{e.stopPropagation();showSound();};}
   fb.onclick=async()=>{fb.blur();try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else{await (el.requestFullscreen||el.webkitRequestFullscreen).call(el);try{await screen.orientation.lock('landscape');}catch(e){}}}catch(e){openDialog(`<h3>전체화면을 쓸 수 없어요</h3><p>${window.top!==window?'이 게임은 다른 페이지 안에 들어 있어서, 브라우저가 게임 쪽의 전체화면 요청을 막고 있어요.':'이 브라우저는 웹페이지의 전체화면을 지원하지 않아요(아이폰 사파리 등).'}</p><p><b>대신 이렇게 해 보세요</b></p><ul class="steps"><li><b>홈 화면에 추가</b>해서 열면 주소창 없는 전체화면으로 실행돼요(사파리: 공유 → 홈 화면에 추가, 크롬·삼성: 메뉴 → 홈 화면에 추가)</li><li>삼성 인터넷: 설정 → 레이아웃 및 메뉴 → <b>상태 표시줄 숨기기</b>, 주소창은 화면을 위로 살짝 밀면 숨겨져요</li><li>사파리: 주소창의 <b>가가(aA) → 도구 막대 가리기</b></li></ul><div class="row"><button class="btn primary" id="fsOk">확인</button></div>`);$('#fsOk').onclick=()=>{closeDialog();};}};
   document.addEventListener('fullscreenchange',()=>{{const on=!!document.fullscreenElement;fb.classList.toggle('on',on);fb.querySelector('.lb').textContent=on?'전체화면 끄기':'전체화면 켜기';}setTimeout(()=>{applyPhone();fitChrome();},120);});}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-htab]');if(!b)return;ui.handTab=b.dataset.htab;render();});
@@ -2838,7 +2915,7 @@ const MP={db:null,subs:[],offSince:{},
     this.sub(this.ref('members'),'value',sn=>{const pc=NET.members?Object.keys(NET.members).length:-1;const was=!!(NET.members&&NET.members[NET.uid]);NET.members=sn.val()||{};if(was&&!NET.members[NET.uid]&&!this.leaving&&NET.on){this.cleanup();closeModal();showStart();resetBehind();this.err('방장이 자리를 정리해서 대기실에서 나왔어요.');return;}{const nc=Object.keys(NET.members).length;if(pc>0&&nc>pc&&NET.meta&&NET.meta.status==='lobby')SND.sfx('join');}this.onMembers();if(NET.meta&&NET.meta.status==='lobby')this.drawLobby();});
     this.sub(this.ref('state'),'value',sn=>{const js=sn.val();if(!js)return;if(NET.isHost&&js===NET._last)return;this.applyState(js);});
     this.sub(this.ref('actions'),'child_added',sn=>{if(!NET.isHost)return;this.handleAction(sn.key,sn.val());});
-    $('#leaveBtn').hidden=false;$('#newBtn').hidden=true;$('#homeBtn').hidden=true;},
+    $('#leaveBtn').hidden=false;$('#newBtn').hidden=true;$('#homeBtn').hidden=true;$('#speedRow').hidden=true;},
 
   presCount:0,presOn:false,
   async presence(){try{await this.init();if(!this.presOn){firebase.database().goOnline();this.presOn=true;const me=this.db.ref('presence/'+NET.uid);me.onDisconnect().remove();me.set({t:firebase.database.ServerValue.TIMESTAMP});
@@ -2938,7 +3015,7 @@ const MP={db:null,subs:[],offSince:{},
     this.cleanup();this.leaving=false;closeModal();showStart();resetBehind();{showTitle(true);showMulti(ui.mpTab||'invite');}
     if(wasLobby&&others){openDialog(`<h3>방을 나갔어요</h3><div class="row"><button class="btn sub" id="mOk">확인</button></div>`);$('#mOk').onclick=closeDialog;}},
   cleanup(){this.shown=0;this.unsubAll();NET.on=false;NET.isHost=false;NET.room=null;NET.members={};NET.meta=null;NET._last=null;this.offSince={};
-    $('#leaveBtn').hidden=true;$('#newBtn').hidden=false;$('#homeBtn').hidden=false;try{history.replaceState(null,'',location.pathname);}catch(e){}}};
+    $('#leaveBtn').hidden=true;$('#newBtn').hidden=false;$('#homeBtn').hidden=false;$('#speedRow').hidden=false;try{history.replaceState(null,'',location.pathname);}catch(e){}}};
 setInterval(()=>{if(!NET.on)return;try{MP.hostTick();MP.pubTick();if(ui.modal==='lobby'&&NET.meta&&NET.meta.autoAt){const m=$('#lMsg'),cd=Math.max(0,Math.ceil((NET.meta.autoAt-Date.now())/1000));if(m&&/\d+초 뒤에/.test(m.textContent))m.textContent=m.textContent.replace(/\d+초 뒤에/,cd+'초 뒤에');else if(!m)MP.drawLobby();}}catch(e){}},1000);
 $('#leaveBtn').onclick=()=>{if(NET.on)MP.confirmLeave();};
 // invite links: remember the code, then clean the address bar right away (the plain address is the game; nobody should bookmark a room)

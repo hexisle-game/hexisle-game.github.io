@@ -1679,3 +1679,16 @@ html body .sheet.sheet-dialog.cardpick{width:min(1560px,calc(100vw - 48px))!impo
 #pop .rprod span.rob{opacity:.55}
 html.nowood body .tray::after{background:none!important}
 html.nowood body .tray{background:#15110d!important}
+/* records: nickname + delete buttons side by side */
+.rc-me .rcbtns{margin-left:auto;display:flex;gap:8px;flex:none}
+.rc-me .rcbtns .rcbtn{margin-left:0}
+.rc-me .rcbtn.rcdel{color:#ff9c86}
+/* privacy policy inside the credits-style dialog */
+.credits.privacy h2{font-size:14px;color:#f3dfae;margin:16px 0 4px;padding-top:10px;border-top:1px solid rgba(233,196,122,.14)}
+.credits.privacy p,.credits.privacy li{font-size:13px;line-height:1.65;margin:4px 0}
+.credits.privacy ul{padding-left:18px;margin:4px 0}
+.credits.privacy table{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
+.credits.privacy th,.credits.privacy td{border:1px solid rgba(233,196,122,.18);padding:5px 7px;text-align:left;vertical-align:top}
+.credits.privacy th{color:#f3dfae;background:rgba(233,196,122,.07)}
+.credits.privacy .muted{color:#a8977a;font-size:12px}
+.credits.privacy p,.credits.privacy li,.credits.privacy h2{text-align:left}
