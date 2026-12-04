@@ -8,6 +8,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -17,6 +18,11 @@ import android.webkit.WebViewClient;
 
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.PickVisualMediaRequest;
+import androidx.activity.result.contract.ActivityResultContracts;
+
+import java.util.List;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -30,6 +36,13 @@ public class MainActivity extends ComponentActivity {
     static final String OFFLINE = "file:///android_asset/offline.html";
     WebView web;
     int lastKb = -1;
+    // bug-report photos: the page's <input type=file accept=image/*> opens the system photo picker (no storage permission needed)
+    ValueCallback<Uri[]> pickCb;
+    final ActivityResultLauncher<PickVisualMediaRequest> pickPhotos = registerForActivityResult(
+            new ActivityResultContracts.PickMultipleVisualMedia(3), (List<Uri> uris) -> {
+                if (pickCb != null) pickCb.onReceiveValue(uris == null || uris.isEmpty() ? null : uris.toArray(new Uri[0]));
+                pickCb = null;
+            });
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle saved) {
@@ -61,7 +74,17 @@ public class MainActivity extends ComponentActivity {
             if (kb != lastKb) { lastKb = kb; web.evaluateJavascript("window.hexKb&&hexKb(" + kb + ")", null); }
             return insets;
         });
-        web.setWebChromeClient(new WebChromeClient());
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (pickCb != null) pickCb.onReceiveValue(null); // a chooser left open: close it out first
+                pickCb = cb;
+                try {
+                    pickPhotos.launch(new PickVisualMediaRequest.Builder()
+                            .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE).build());
+                } catch (Exception e) { pickCb = null; cb.onReceiveValue(null); }
+                return true;
+            }
+        });
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 Uri u = r.getUrl();
