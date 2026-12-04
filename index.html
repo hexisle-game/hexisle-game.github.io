@@ -113,7 +113,7 @@
 // running inside the HexIsle Android app (its WebView adds "HexIsleApp" to the user agent; ?app=1 to preview): always fullscreen landscape
 const IS_APP=/HexIsleApp/.test(navigator.userAgent)||/[?&]app=1/.test(location.search);if(IS_APP)document.documentElement.classList.add("in-app");
 // ---- usage analytics (Google Analytics 4). Fill in the measurement ID (G-XXXXXXXXXX) to turn it on. ----
-const GA_ID='';
+const GA_ID='G-6QS112JWHW';
 function ga(ev,p){try{if(window.gtag)gtag('event',ev,Object.assign({app_mode:IS_APP?'app':'web'},p||{}));}catch(e){}}
 if(GA_ID&&!/[?&](test|shot)=1/.test(location.search)){window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments);};gtag('js',new Date());
   gtag('config',GA_ID,{allow_google_signals:false,allow_ad_personalization_signals:false});gtag('set','user_properties',{app_mode:IS_APP?'app':'web'});
