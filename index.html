@@ -2417,15 +2417,25 @@ window.hexKb=function(px){window._kbpx=px;const kb=px/(window.devicePixelRatio||
   sh.style.top=need>0||cur?Math.min(0,cur-need/k)+'px':'';};
 document.addEventListener('focusin',()=>{if(window._kbpx)setTimeout(()=>hexKb(window._kbpx),50);});
 // analytics events: wrap the few entry points instead of sprinkling calls through the game
-(function(){const W=(o,k,f)=>{const orig=o[k];if(typeof orig!=='function')return;o[k]=function(...a){try{f.apply(this,a);}catch(e){}return orig.apply(this,a);};};
-  W(window,'startNew',()=>ga('game_start',{mode:'single',players:ui.n,difficulty:ui.diff}));
-  W(window,'showOver',()=>{if(!S||ui.modal==='over')return;ga('game_end',{mode:S.mp?'multi':'single',won:S.winner===ME?1:0,turns:S.turn,players:S.players.length,difficulty:S.diff});});
-  W(window,'showRecords',(tab)=>ga('records_open',{tab:tab||'me'}));
-  W(window,'showDelRecords',()=>ga('records_delete_open'));
-  W(window,'showPrivacy',()=>ga('privacy_open'));
-  W(window,'showCredits',()=>ga('credits_open'));
-  if(typeof TUT!=='undefined'){W(TUT,'start',()=>ga('tutorial_begin'));W(TUT,'exit',function(){ga(this.i>=this.steps.length-1?'tutorial_complete':'tutorial_exit',{step:this.i+1,total:this.steps.length});});}
-  if(typeof MP!=='undefined'){W(MP,'create',()=>ga('mp_create'));W(MP,'join',()=>ga('mp_join'));W(MP,'quick',()=>ga('mp_quick'));W(MP,'start',function(){ga('game_start',{mode:'multi',players:NET.meta&&NET.meta.n});});}
+(function(){const WR=(o,k,f)=>{const orig=o[k];if(typeof orig!=='function')return;o[k]=function(...a){try{f.apply(this,a);}catch(e){}return orig.apply(this,a);};};
+  // a game counts as "live" from game_start until it ends (game_end) or is left half-way (game_quit: turn reached, how it was left)
+  let live=null;const tutOn=()=>typeof TUT!=='undefined'&&TUT.on;
+  const quit=how=>{if(!live||!S||S.phase==='over'||tutOn()){live=null;return;}ga('game_quit',{mode:live.mode,how,turns:S.turn||0,setup:S.phase==='setup'?1:0,players:(S.players||[]).length,difficulty:S.diff,minutes:Math.round((Date.now()-live.t0)/60000)});live=null;};
+  // startNew first runs the island fly-in (bootRun) and then calls itself again: count only the call that really starts the game
+  WR(window,'startNew',()=>{if(W.ok&&!W.booting)return;quit('new');ga('game_start',{mode:'single',players:ui.n,difficulty:ui.diff});live={mode:'single',t0:Date.now()};});
+  WR(window,'showOver',()=>{if(!S||ui.modal==='over')return;live=null;ga('game_end',{mode:S.mp?'multi':'single',won:S.winner===ME?1:0,turns:S.turn,players:S.players.length,difficulty:S.diff});});
+  WR(window,'showTitle',()=>quit('home'));
+  WR(window,'showRecords',(tab)=>ga('records_open',{tab:tab||'me'}));
+  WR(window,'showDelRecords',()=>ga('records_delete_open'));
+  WR(window,'showPrivacy',()=>ga('privacy_open'));
+  WR(window,'showCredits',()=>ga('credits_open'));
+  // TUT and MP live in later <script> blocks: hook them once every script has run
+  addEventListener('DOMContentLoaded',()=>{
+  if(typeof TUT!=='undefined'){WR(TUT,'start',()=>{live=null;ga('tutorial_begin');});WR(TUT,'exit',function(){ga(this.i>=this.steps.length-1?'tutorial_complete':'tutorial_exit',{step:this.i+1,total:this.steps.length});});}
+  if(typeof MP!=='undefined'){WR(MP,'create',()=>ga('mp_create'));WR(MP,'join',()=>ga('mp_join'));WR(MP,'quick',()=>ga('mp_quick'));
+    WR(MP,'start',function(){ga('game_start',{mode:'multi',players:NET.meta&&NET.meta.n});live={mode:'multi',t0:Date.now()};});
+    WR(MP,'leave',()=>{if(!live&&S&&S.mp)live={mode:'multi',t0:Date.now()};quit('leave');});}
+  });
 })();
 // ===== screenshot mode (?shot=1): one-tap store scenes; the panel hides itself (bring it back: P key or tap the top-left corner) =====
 (function(){if(!/[?&]shot=1/.test(location.search))return;
