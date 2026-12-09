@@ -112,6 +112,24 @@
 <script id="logic">
 // running inside the HexIsle Android app (its WebView adds "HexIsleApp" to the user agent; ?app=1 to preview): always fullscreen landscape
 const IS_APP=/HexIsleApp/.test(navigator.userAgent)||/[?&]app=1/.test(location.search);if(IS_APP)document.documentElement.classList.add("in-app");
+// Android browsers (Chrome, KakaoTalk's in-app browser, ...) never play the web build: the page hands the link to the app,
+// and Android sends it to Google Play when the app isn't installed. ?web=1 / ?test=1 / ?shot=1 skip this (for us).
+const APP_PKG='io.github.hexisle_game.hexisle',STORE_URL='https://play.google.com/store/apps/details?id='+APP_PKG;
+const APP_GATE=!IS_APP&&/Android/i.test(navigator.userAgent)&&!/[?&](web|test|shot)=1/.test(location.search);
+if(APP_GATE){document.documentElement.classList.add('app-gate');
+  const path=location.pathname.replace(/index\.html$/,'');
+  const intent='intent://'+location.host+path+location.search+'#Intent;scheme=https;package='+APP_PKG+';S.browser_fallback_url='+encodeURIComponent(STORE_URL)+';end';
+  const st=document.createElement('style');st.textContent='html.app-gate body>*:not(#appGate){display:none!important}html.app-gate,html.app-gate body{background:#0d0b09!important;overflow:hidden}'
+   +'#appGate{position:fixed;inset:0;z-index:100000;background:#0d0b09 url(assets/ui/gate-frame.webp) center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Hahmlet,serif;padding:0 8%}'
+   +'#appGate h1{margin:0 0 12px;font-size:24px;font-weight:800;color:#f3dfae;letter-spacing:-.01em}#appGate p{margin:0;font-size:14px;line-height:1.75;color:#cdbf9f}'
+   +'#appGate a{margin-top:26px;min-width:150px;min-height:46px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;padding:0 14px 3px;border-style:solid;border-width:8px 10px;border-image:url(assets/ui/0188c1d8.webp) 34 36 fill/8px 10px stretch;font:700 16px/1.1 Hahmlet,serif;letter-spacing:-.02em;color:#fff0d2;text-decoration:none;text-shadow:0 1px 0 #4a1c02,0 1px 4px rgba(0,0,0,.6)}'
+   +'#appGate a:active{filter:brightness(.88)}html.app-gate #rotate{display:none!important}html.app-gate #appGate{visibility:visible!important}';
+  document.head.appendChild(st);
+  const show=()=>{if(document.getElementById('appGate'))return;const g=document.createElement('div');g.id='appGate';
+    g.innerHTML='<h1>헥스아일은 앱에서 플레이해요</h1><p>앱이 있으면 바로 열리고,<br>없으면 Google Play로 이동해요.</p><a href="'+intent+'">앱으로 열기</a>';['pointerdown','touchstart','click'].forEach(t=>g.addEventListener(t,e=>e.stopPropagation()));document.body.appendChild(g);};
+  if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
+  // try once on arrival; the button is there in case the browser wants a tap first
+  setTimeout(()=>{try{ga('app_gate');}catch(e){}location.href=intent;},400);}
 // ---- usage analytics (Google Analytics 4). Fill in the measurement ID (G-XXXXXXXXXX) to turn it on. ----
 const GA_ID='G-6QS112JWHW';
 function ga(ev,p){try{if(window.gtag)gtag('event',ev,Object.assign({app_mode:IS_APP?'app':'web'},p||{}));}catch(e){}}
