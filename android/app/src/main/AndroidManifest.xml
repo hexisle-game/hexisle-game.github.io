@@ -21,12 +21,15 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- invite links (https://hexisle-game.github.io/?room=...) open in the app when it is installed -->
+            <!-- the game address and invite links (https://hexisle-game.github.io/?room=...) open in the app when it is installed;
+                 other pages on the site (privacy, data deletion) stay in the browser -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="hexisle-game.github.io" />
+                <data android:path="/" />
+                <data android:path="/index.html" />
             </intent-filter>
         </activity>
     </application>
