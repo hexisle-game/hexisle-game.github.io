@@ -1,0 +1,16 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.hexisle_game.hexisle",
+      "sha256_cert_fingerprints": [
+        "80:C9:79:C1:6C:71:DD:A9:71:FD:2A:A5:2C:14:55:D1:24:EA:69:53:92:50:A5:D7:26:F4:B3:62:98:46:89:4E",
+        "0B:E5:D1:C7:6A:71:CC:84:64:34:C1:5F:4F:F0:B7:1D:27:78:A1:D7:EB:51:2B:86:B8:11:D6:11:4B:AD:9C:5C",
+        "11:9E:A5:B4:B3:49:A0:47:6D:29:0F:7B:9B:DD:84:B6:EB:A0:CF:1D:76:49:A3:FD:F3:58:C7:48:16:A0:82:AD"
+      ]
+    }
+  }
+]
